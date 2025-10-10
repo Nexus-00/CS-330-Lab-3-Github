@@ -1,5 +1,6 @@
 from argparse import ArgumentParser, Namespace
-
+import pandas as pd
+import numpy as np
 
 import random
 import argparse
@@ -48,8 +49,16 @@ def main():
     parser: ArgumentParser = argparse.ArgumentParser()
     _ = parser.add_argument("--file", required=True, type=str, help="Path to the dataset file")
     args: Namespace = parser.parse_args()
-    print(f"Reading data from {args}")
+    print(f"Reading data from {args.file}")   # pyright: ignore[reportAny]
 
+    # Split the data and store them in csv files
+    data: pd.DataFrame = pd.read_csv(args.file)   # pyright: ignore[reportAny, reportUnknownMemberType]
+    data_list: list[int] = data.index.to_list()  # pyright: ignore[reportUnknownVariableType]
+    train_set, val_set, test_set = splitDataThreeWay(data_list, pick_random=True, ratio_between_train_test=.8, ratio_between_val_test=.5)
+    for name, dataset in [("train", train_set), ("val", val_set), ("test", test_set)]:
+        df: pd.DataFrame = data.iloc[dataset]   # pyright: ignore[reportUnknownVariableType]
+        _ = df.to_csv(f"{name}_data.csv", index=False)  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType] 
+        print(f"Saved {name} data to {name}_data.csv")
 
 
 if __name__ == "__main__":
